@@ -9,7 +9,7 @@ export function play(f, p, rnd = Math.random) {
     for (;;) {
       if ((a >= to && a - b >= by) || a >= cap) return { w: true, a, b, kids, tbr };
       if ((b >= to && b - a >= by) || b >= cap) return { w: false, a, b, kids, tbr };
-      if (tb && a === tb.at && b === tb.at) { const r = rec(tb.unit, depth + 1); r.w ? a++ : b++; tbr = r; continue; }
+      if (tb && a === tb.at && b === tb.at) { const r = rec(tb.unit, depth + 1); r.w ? a++ : b++; return { w: r.w, a, b, kids, tbr: r }; } // a tiebreak decides the set
       const u = decider && by === 1 && a === to - 1 && b === to - 1 ? decider : unit;
       const r = rec(u, depth + 1); kids.push(r); r.w ? a++ : b++;
     }

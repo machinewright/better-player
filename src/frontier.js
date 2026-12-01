@@ -2,7 +2,7 @@
 // bound, the best any fair format can do. The y axis is in log-odds (labelled in percent) so that 90%, 99% and 99.9%
 // are equally far apart: near certainty is where the formats differ. An edge slider moves everything; a small
 // designer adds "your format" as a blue square.
-import { F, quick, frontierMean, leadBy } from '../src/scoring.js';
+import { F, quick, frontierMean, leadBy } from './scoring.js';
 const NS = 'http://www.w3.org/2000/svg';
 const R = (to, unit, o = {}) => ({ to, unit, ...o });
 
@@ -32,7 +32,7 @@ export function mount(el) {
   const wrap = document.createElement('div'); wrap.className = 'chart-wrap';
   const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true');
   const des = document.createElement('div'); des.className = 'designer';
-  des.innerHTML = `<p class="dtitle"><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="#2f6fb8"/></svg> <b>Your format</b></p>
+  des.innerHTML = `<p class="dtitle"><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="#1f5fae"/></svg> <b>Your format</b></p>
     <div class="drow"><label>A game is first to <select data-n>${[1,2,3,4,5,6,7,11,15,21,25,50].map((n) => `<option ${n === 4 ? 'selected' : ''}>${n}</option>`).join('')}</select> points</label>
       <label>win by <select data-nb>${[1,2,3,4,5,8,10,12,16,20].map((n) => `<option ${n === 2 ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
     <div class="drow"><label>A set is first to <select data-m>${[1,2,3,4,5,6,7,8,10].map((n) => `<option ${n === 4 ? 'selected' : ''}>${n}</option>`).join('')}</select> games</label>
@@ -89,7 +89,7 @@ export function mount(el) {
     // dots
     for (const o of all) {
       o.cx = x(o.mean); o.cy = y(o.win); o.off = o.mean > XMAX;
-      if (o.mine) add('rect', { x: o.cx - 6, y: o.cy - 6, width: 12, height: 12, rx: 2, fill: '#2f6fb8', stroke: '#f3efe6', 'stroke-width': 2 });
+      if (o.mine) add('rect', { x: o.cx - 6, y: o.cy - 6, width: 12, height: 12, rx: 2, fill: '#1f5fae', stroke: '#fff', 'stroke-width': 2 });
       else add('circle', { cx: o.cx, cy: o.cy, r: 5.5, class: 'dot' });
     }
     // direct labels: the first free spot around each dot (then farther out, with a leader line); dots, labels, the

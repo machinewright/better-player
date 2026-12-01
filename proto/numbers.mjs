@@ -7,7 +7,7 @@ for (const p of [0.52, 0.55]) { console.log(`\n== p = ${p}`); for (const [k, f] 
 const p = 0.55, t5 = quick(F.tennisBo5, p); let k = 1; while (leadBy(k, p).win < t5.win) k++;
 console.log(`\nlead by ${k} at .55:`, (100 * leadBy(k, p).win).toFixed(1), leadBy(k, p).mean.toFixed(1), '| at p=.5 mean', k * k);
 for (const pp of [0.5, 0.55]) { const s5 = stats(F.tennisBo5, pp); console.log(`tennis bo5 p=${pp}: mean ${s5.mean.toFixed(1)} sd ${s5.sd.toFixed(1)} median ${s5.median} p99 ${s5.p99}`);
-  const ll = (await import('../widgets/lengths.js').catch(() => null)); }
+  const ll = (await import('../src/lengths.js').catch(() => null)); }
 // lead-by-k length quantiles (Markov chain, no DOM)
 function lbd(k, p, maxLen = 8000) { let st = new Float64Array(2 * k + 1); st[k] = 1; const out = new Float64Array(maxLen + 1);
   for (let n = 1; n <= maxLen; n++) { const nx = new Float64Array(2 * k + 1); for (let d = 1; d < 2 * k; d++) { const pr = st[d]; if (!pr) continue; nx[d + 1] += pr * p; nx[d - 1] += pr * (1 - p); }

@@ -1,6 +1,6 @@
 // How long matches last: best-of-5 tennis against "lead by k", with k the smallest lead that is at least as accurate.
 // Exact distributions; bins of 10 points; a crosshair tooltip; numbers in a readout below.
-import { F, dist, leadBy } from '../src/scoring.js';
+import { F, dist, leadBy } from './scoring.js';
 const NS = 'http://www.w3.org/2000/svg';
 const BIN = 10, XMAX = 700;
 
@@ -17,7 +17,7 @@ export function mount(el) {
   el.innerHTML = `<div class="controls"><label>The better player wins <span class="num" data-v></span> of points
     <input type="range" min="50" max="58" step="1" value="55" aria-label="Share of points the better player wins"></label></div>
     <div class="chart-wrap"></div>
-    <div class="legend"><span><i style="background:#a8650f"></i>Tennis, best of 5</span><span><i style="background:#2f6fb8"></i><span data-kl></span></span></div>
+    <div class="legend"><span><i style="background:#b8480a"></i>Tennis, best of 5</span><span><i style="background:#1f5fae"></i><span data-kl></span></span></div>
     <p class="readout" aria-live="polite"></p>`;
   const slider = el.querySelector('input'), vOut = el.querySelector('[data-v]'), wrap = el.querySelector('.chart-wrap'), readout = el.querySelector('.readout');
   function draw() {
@@ -39,8 +39,8 @@ export function mount(el) {
     add('text', { x: (L + W - R) / 2, y: H - 6, class: 'axis', 'text-anchor': 'middle' }, 'points in the match');
     add('text', { x: 4, y: 13, class: 'axis' }, 'share of matches, per 10 points');
     const path = (b) => Array.from(b).map((v, i) => `${i ? 'L' : 'M'}${x(i * BIN + BIN / 2).toFixed(1)},${y(v).toFixed(1)}`).join('');
-    add('path', { d: path(bt), fill: 'none', stroke: '#a8650f', 'stroke-width': 2 });
-    add('path', { d: path(bl), fill: 'none', stroke: '#2f6fb8', 'stroke-width': 2 });
+    add('path', { d: path(bt), fill: 'none', stroke: '#b8480a', 'stroke-width': 2 });
+    add('path', { d: path(bl), fill: 'none', stroke: '#1f5fae', 'stroke-width': 2 });
     const peak = (b) => b.reduce((bi, v, i) => (v > b[bi] ? i : bi), 0), it = peak(bt), il = peak(bl);
     add('text', { x: x(it * BIN + BIN / 2) + 10, y: y(bt[it]) + 4, class: 'label' }, 'tennis');
     add('text', { x: x(il * BIN + BIN / 2) - 8, y: y(bl[il]) - 8, class: 'label', 'text-anchor': il * BIN < 60 ? 'start' : 'middle' }, `lead by ${k}`);
