@@ -33,3 +33,6 @@ test('a tiebreak ends the set, and simulated matches agree with the exact number
   for (let i = 0; i < N; i++) { const m = play(F.tennisBo3, 0.52, r); won += m.aWon; pts += m.ptsA + m.ptsB; for (const s of m.line) assert.match(s, /^(6-[0-4]|[0-4]-6|7-5|5-7|7-6\(\d+\)|6-7\(\d+\))$/); }
   const e = quick(F.tennisBo3, 0.52); assert.ok(Math.abs(won / N - e.win) < 0.011, String(won / N)); assert.ok(Math.abs(pts / N - e.mean) < 1, String(pts / N));
 });
+test('the cap ends a badminton game: 30–29, and 21–20 in the short one', () => {
+  for (const [i, n] of [[5, 30], [6, 21]]) { const b = new Board(WALL[i].f); for (const c of 'ab'.repeat(n - 1) + 'a') b.point(c === 'a'); assert.deepEqual(read(b), { sets: [`${n}–${n - 1}`], now: '0–0' }); }
+});

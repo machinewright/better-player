@@ -89,25 +89,27 @@ with sync_playwright() as P:
                     continue
                 g.wait_for_selector('.say:text("A thousand matches, eight")',timeout=60000); S,res,over,pts=check(); p=S['v']/100
                 for i,d in enumerate(S['b']):
-                    m=re.match(r'(Right|Ana won) (\d+) of (\d+) \(exactly ([\d.]+)%\), (\d+) points a match\. Fewer points won it (\d+) times',d['t'])
+                    m=re.match(r'(Right|Ana won) (\d+) of (\d+) \(in theory ([\d.]+)%\), (\d+) points a match\. Fewer points won it (\d+) times',d['t'])
                     if not m or m[3]!='1000' or (m[1]=='Ana won')!=(S['v']==50): fail('tally',d['t']); continue
                     if abs(int(m[2])/10-float(m[4]))>6.5: fail('rate vs exact',i+1,d['t'])
                     if abs(float(d['w'][:-1])-int(m[2])/10)>.1: fail('bar')
                     if i==7 and int(m[6]): fail('lead by 16 won with fewer points')
                     tl[i]=[1000,int(m[2]),int(m[6]),None]
             elif a=='mid' and g.is_enabled('[data-a=many]'):
-                g.click('[data-a=one]'); g.wait_for_timeout(R.choice([100,600,1500,3000])); S,res,over,pts=check()
+                g.wait_for_timeout(550); g.click('[data-a=one]'); g.wait_for_timeout(R.choice([100,600,1500,3000])); S,res,over,pts=check()
                 if over!=(S['one']=='Play a match'): fail('button',over,S['one'])
                 if R.random()<.3: g.locator('#wall input').fill('52'); tl=[[0,0,0,0] for _ in range(8)]; S,res,over,pts=check(); (pts and fail('no reset')); continue
                 if not over:
-                    before=pts; g.click('[data-a=one]'); S,res,over,pts=check()
+                    before=pts; g.evaluate("document.querySelector('[data-a=one]').textContent[0]=='S'&&document.querySelector('[data-a=one]').click()"); S,res,over,pts=check()
                     if not over or pts[:len(before)]!=before: fail('skip changed the points')
                 a='one'
             elif a=='one':
                 if not g.is_enabled('[data-a=many]'): continue
-                g.click('[data-a=one]')
+                g.wait_for_timeout(550); g.click('[data-a=one]')
                 g.wait_for_timeout(30); 
-                if g.inner_text('[data-a=one]')=='Skip to the end': g.click('[data-a=one]')
+                
+                if R.random()<.3: g.wait_for_function("()=>{const b=document.querySelector('[data-a=one]');if(b.textContent!='Play a match')return false;matchMedia('(prefers-reduced-motion: reduce)').matches||b.click();return true}",timeout=60000); g.wait_for_timeout(40)
+                elif g.inner_text('[data-a=one]')=='Skip to the end': g.evaluate("document.querySelector('[data-a=one]').click()")
                 S,res,over,pts=check()
                 if not over: fail('not over')
             if a=='one':

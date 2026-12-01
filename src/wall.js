@@ -6,7 +6,7 @@ const WORD = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Ei
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export function mount(el) {
   const $ = s => el.querySelector(s), wall = $('.boards'), say = $('.say'), sub = $('.sub'), slider = $('input'), svg = $('svg'), one = $('[data-a=one]'), many = $('[data-a=many]');
-  let boards, walk, state = 'idle', raf = 0, tally, t0, shown;
+  let ended = -1e9, boards, walk, state = 'idle', raf = 0, tally, t0, shown;
   const p = () => +slider.value / 100;
   wall.innerHTML = WALL.map((w, i) => `<li class="board"><h2><span class="no">${i + 1}</span>${w.name}</h2><p class="sets"></p><p class="now"></p><p class="end"></p><p class="tally"></p><span class="bar"><i></i></span></li>`).join('');
   const li = [...wall.children], q = (i, s) => li[i].querySelector(s), put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
@@ -20,7 +20,7 @@ export function mount(el) {
       const r = read(b); put(q(i, '.sets'), r.sets.map(s => s.replace('–', '\u2060–\u2060')).join('  ') || ' '); put(q(i, '.now'), b.over ? (b.over.w ? 'ANA' : 'BEA') : r.now + (r.pts ? `  ${r.pts}` : ''));
       put(q(i, '.end'), b.over ? `after ${b.played} points, ${b.n[0]}\u2060–\u2060${b.n[1]}${b.upset ? '. Fewer points!' : ''}` : ' ');
       li[i].classList.toggle('ana', !!b.over && b.over.w); li[i].classList.toggle('bea', !!b.over && !b.over.w); li[i].classList.toggle('upset', b.upset);
-      const t = tally[i]; put(q(i, '.tally'), t.n > 1 ? `${p() === 0.5 ? 'Ana won' : 'Right'} ${t.won} of ${t.n} (exactly ${(100 * quick(WALL[i].f, p()).win).toFixed(1)}%), ${Math.round(t.pts / t.n)} points a match. Fewer points won it ${t.few} times.` : ' ');
+      const t = tally[i]; put(q(i, '.tally'), t.n > 1 ? `${p() === 0.5 ? 'Ana won' : 'Right'} ${t.won} of ${t.n} (in theory ${(100 * quick(WALL[i].f, p()).win).toFixed(1)}%), ${Math.round(t.pts / t.n)} points a match. Fewer points won it ${t.few} times.` : ' ');
     });
     el.classList.toggle('counted', tally[0].n > 1); boards.forEach((_, i) => { const t = tally[i]; q(i, '.bar i').style.width = t.n ? 100 * t.won / t.n + '%' : 0; });
     path();
@@ -43,14 +43,14 @@ export function mount(el) {
     const ends = boards.map(b => b.played), lo = Math.min(...ends), hi = Math.max(...ends);
     sub.textContent = `The same points on every board. The quickest to decide took ${lo}, the slowest ${hi}.` + (few ? ` On ${few === 1 ? 'one board' : `${WORD[few].toLowerCase()} boards`} the winner had won fewer points than the loser.` : '');
   }
-  function finish() { cancelAnimationFrame(raf); while (live()) point(Math.random() < p()); if (state === 'playing') { state = 'idle'; count(boards); verdict(); } draw(); }
+  function finish() { cancelAnimationFrame(raf); while (live()) point(Math.random() < p()); if (state === 'playing') { state = 'idle'; count(boards); verdict(); if (innerWidth < 620) el.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }); } draw(); }
   function frame(t) {
     const s = (t - t0) / 1000, want = 12 * s + 5 * s * s; // starts readable, then hurries
     while (shown < want && live()) { point(Math.random() < p()); shown++; }
-    if (!live()) return finish(); draw(); raf = requestAnimationFrame(frame);
+    if (!live()) { ended = performance.now(); return finish(); } draw(); raf = requestAnimationFrame(frame);
   }
-  function play() { fresh(); state = 'playing'; say.textContent = 'Every point goes up on all eight.'; sub.textContent = 'Each board stops when its own rules have seen enough.'; if (calm.matches) return finish(); draw(); raf = requestAnimationFrame(t => { t0 = t; frame(t); }); }
-  one.addEventListener('click', () => (state === 'playing' ? finish() : state === 'idle' && play()));
+  function play() { fresh(); state = 'playing'; say.textContent = 'Every point goes up on all eight.'; sub.textContent = "Ana's score comes first. Each board stops when its own rules have seen enough."; if (innerWidth < 620) svg.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }); if (calm.matches) return finish(); draw(); raf = requestAnimationFrame(t => { t0 = t; frame(t); }); }
+  one.addEventListener('click', () => (state === 'playing' ? finish() : state === 'idle' && performance.now() - ended > 500 && play()));
   many.addEventListener('click', () => {
     if (state !== 'idle') return; state = 'many'; let left = 1000; say.textContent = 'A thousand matches.'; sub.textContent = 'Counting…'; clear(); fresh(); draw();
     const chunk = () => {
